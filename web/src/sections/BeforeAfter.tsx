@@ -112,7 +112,12 @@ export function BeforeAfter({ size = 'home' }: { size?: 'home' | 'full' }) {
                   type="button"
                   onClick={() => show(100)}
                   aria-pressed={beforeOn}
-                  className={cx(tab, beforeOn ? 'bg-ink text-on-dark shadow-card' : 'text-muted hover:bg-ink/5 hover:text-ink')}
+                  className={cx(
+                    tab,
+                    beforeOn
+                      ? 'bg-night text-on-dark shadow-card'
+                      : 'bg-card text-body ring-1 ring-inset ring-line-strong hover:bg-wash hover:text-ink',
+                  )}
                 >
                   {compare.before}
                 </button>
@@ -123,7 +128,12 @@ export function BeforeAfter({ size = 'home' }: { size?: 'home' | 'full' }) {
                   type="button"
                   onClick={() => show(0)}
                   aria-pressed={afterOn}
-                  className={cx(tab, afterOn ? 'bg-ink text-on-dark shadow-card' : 'text-muted hover:bg-ink/5 hover:text-ink')}
+                  className={cx(
+                    tab,
+                    afterOn
+                      ? 'bg-night text-on-dark shadow-card'
+                      : 'bg-card text-body ring-1 ring-inset ring-line-strong hover:bg-wash hover:text-ink',
+                  )}
                 >
                   {compare.after}
                 </button>
@@ -185,7 +195,7 @@ export function BeforeAfter({ size = 'home' }: { size?: 'home' | 'full' }) {
                       'pointer-events-none absolute top-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-card text-ink shadow-raised ring-1 ring-black/10',
                       !dragging && 'transition-[left] duration-300 ease-[var(--ease-out-strong)]',
                     )}
-                    style={{ left: `${pos}%` }}
+                    style={{ left: `clamp(22px, ${pos}%, calc(100% - 22px))` }}
                   >
                     <ChevronsLeftRight className="size-5" />
                   </span>
