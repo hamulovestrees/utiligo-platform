@@ -448,13 +448,20 @@
   from { clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0 0 0 0); }
 }
+/*
+  The two meadow layers are centred with the `translate` property (the
+  -translate-x-1/2 utility), not with `transform`. These keyframes must move
+  them on the vertical axis only: a -50% in `transform` is applied on top of
+  the -50% in `translate`, which pushed each picture half a screen to the
+  left and left the window and the trade names over empty sky.
+*/
 @keyframes meadow-back {
-  from { transform: translate3d(-50%, 0, 0); }
-  to { transform: translate3d(-50%, -12px, 0); }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -12px, 0); }
 }
 @keyframes meadow-front {
-  from { transform: translate3d(-50%, 0, 0); }
-  to { transform: translate3d(-50%, -30px, 0); }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -30px, 0); }
 }
 @keyframes meadow-haze {
   from { transform: none; }
