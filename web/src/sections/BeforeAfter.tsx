@@ -6,18 +6,25 @@ import { Container } from '../components/Container'
 import { Reveal } from '../components/Reveal'
 import { SectionHeading } from '../components/SectionHeading'
 import { compare, images } from '../content'
+import { cx } from '../lib/cx'
 import { useInView } from '../lib/useInView'
 
 /*
   The same plumber's site, built twice. The left side is the old site, the
   right side is the new one, and the handle drags between them.
 
-  Two images, both lazy and both sized, so the page does not jump when they
-  land. The handle is a real slider: it takes the mouse, a finger and the
-  arrow keys. Nothing moves on its own, so reduced motion loses nothing.
+  Two images, both sized, so the page does not jump when they land. The handle
+  is a real slider: it takes the mouse, a finger and the arrow keys. The two
+  buttons in the bar above the picture jump to one full side.
+
+  The clip lives on the old-site picture only. It must not carry the reveal
+  picture animation: that animation also sets clip-path and, with `both`, it
+  wins over the inline style and shows the old site across the whole frame.
+  The reveal runs on the frame around both pictures instead.
 */
 export function BeforeAfter({ size = 'home' }: { size?: 'home' | 'full' }) {
   const [pos, setPos] = useState(50)
+  const [dragging, setDragging] = useState(false)
   const frame = useRef<HTMLDivElement>(null)
   const holding = useRef(false)
   const seen = useInView(frame, true)
@@ -39,15 +46,18 @@ export function BeforeAfter({ size = 'home' }: { size?: 'home' | 'full' }) {
     }
   }, [seen])
 
+  const show = (v: number) => setPos(Math.min(100, Math.max(0, v)))
+
   const moveTo = (clientX: number) => {
     const el = frame.current
     if (!el) return
     const r = el.getBoundingClientRect()
-    setPos(Math.min(100, Math.max(0, ((clientX - r.left) / r.width) * 100)))
+    show(((clientX - r.left) / r.width) * 100)
   }
 
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
     holding.current = true
+    setDragging(true)
     e.currentTarget.setPointerCapture?.(e.pointerId)
     moveTo(e.clientX)
   }
@@ -58,6 +68,7 @@ export function BeforeAfter({ size = 'home' }: { size?: 'home' | 'full' }) {
 
   const onUp = (e: PointerEvent<HTMLDivElement>) => {
     holding.current = false
+    setDragging(false)
     e.currentTarget.releasePointerCapture?.(e.pointerId)
   }
 
@@ -78,6 +89,12 @@ export function BeforeAfter({ size = 'home' }: { size?: 'home' | 'full' }) {
     }
   }
 
+  const beforeOn = pos >= 99
+  const afterOn = pos <= 1
+
+  const tab =
+    'inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-5 font-display text-[15px] font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf'
+
   return (
     <section
       id="beforeafter"
@@ -88,73 +105,91 @@ export function BeforeAfter({ size = 'home' }: { size?: 'home' | 'full' }) {
         <SectionHeading id="beforeafter-h" eyebrow={compare.eyebrow} title={compare.title} lede={compare.lede} />
         <Reveal className="mt-10">
           <figure className={size === 'full' ? 'mx-auto max-w-[1040px]' : 'mx-auto max-w-[940px]'}>
-            <div
-              ref={frame}
-              className="relative select-none overflow-hidden rounded-[20px] border border-line bg-card shadow-raised"
-            >
-              <img
-                src={images.baAfter}
-                width={1200}
-                height={800}
-                alt={compare.afterAlt}
-                loading="lazy"
-                decoding="async"
-                className="block h-auto w-full"
-                data-pic
-              />
-              <img
-                src={images.baBefore}
-                width={1200}
-                height={800}
-                alt={compare.beforeAlt}
-                loading="lazy"
-                decoding="async"
-                className="absolute inset-0 size-full object-cover transition-[clip-path] duration-300 ease-[var(--ease-out-strong)]"
-                style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
-                data-pic
-              />
-
-              <span
-                aria-hidden
-                className="pointer-events-none absolute left-3 top-3 rounded-full bg-card/95 px-3 py-1 font-display text-[15px] font-semibold text-ink shadow-card ring-1 ring-line"
-              >
-                {compare.before}
-              </span>
-              <span
-                aria-hidden
-                className="pointer-events-none absolute right-3 top-3 rounded-full bg-card/95 px-3 py-1 font-display text-[15px] font-semibold text-ink shadow-card ring-1 ring-line"
-              >
-                {compare.after}
-              </span>
-
-              <div
-                role="slider"
-                tabIndex={0}
-                aria-label={compare.slider}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.round(pos)}
-                aria-valuetext={`${Math.round(pos)}%`}
-                onPointerDown={onDown}
-                onPointerMove={onMove}
-                onPointerUp={onUp}
-                onPointerCancel={onUp}
-                onLostPointerCapture={() => (holding.current = false)}
-                onKeyDown={onKey}
-                className="absolute inset-0 cursor-ew-resize touch-pan-y focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-leaf"
-              >
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-card/90 shadow-[0_0_0_1px_rgb(0_0_0/0.10)] transition-[left] duration-300 ease-[var(--ease-out-strong)]"
-                  style={{ left: `${pos}%` }}
-                />
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute top-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-card text-ink shadow-raised ring-1 ring-black/10 transition-[left] duration-300 ease-[var(--ease-out-strong)]"
-                  style={{ left: `${pos}%` }}
+            <div className="overflow-hidden rounded-[20px] border border-line bg-card shadow-raised">
+              {/* The bar sits above the picture, so the labels never cover the demo. */}
+              <div className="flex items-center justify-between gap-2 border-b border-line bg-wash px-3 py-2 sm:px-4">
+                <button
+                  type="button"
+                  onClick={() => show(100)}
+                  aria-pressed={beforeOn}
+                  className={cx(tab, beforeOn ? 'bg-ink text-on-dark shadow-card' : 'text-muted hover:bg-ink/5 hover:text-ink')}
                 >
-                  <ChevronsLeftRight className="size-5" />
+                  {compare.before}
+                </button>
+                <span aria-hidden className="hidden select-none text-[13.5px] text-faint sm:block">
+                  ← {compare.slider} →
                 </span>
+                <button
+                  type="button"
+                  onClick={() => show(0)}
+                  aria-pressed={afterOn}
+                  className={cx(tab, afterOn ? 'bg-ink text-on-dark shadow-card' : 'text-muted hover:bg-ink/5 hover:text-ink')}
+                >
+                  {compare.after}
+                </button>
+              </div>
+              <div ref={frame} data-pic className="relative select-none overflow-hidden">
+                <img
+                  src={images.baAfter}
+                  width={1200}
+                  height={800}
+                  alt={compare.afterAlt}
+                  loading="lazy"
+                  decoding="async"
+                  className="block h-auto w-full"
+                />
+                <img
+                  src={images.baBefore}
+                  width={1200}
+                  height={800}
+                  alt={compare.beforeAlt}
+                  loading="lazy"
+                  decoding="async"
+                  className={cx(
+                    'absolute inset-0 size-full object-cover',
+                    !dragging && 'transition-[clip-path] duration-300 ease-[var(--ease-out-strong)]',
+                  )}
+                  style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
+                />
+
+                <div
+                  role="slider"
+                  tabIndex={0}
+                  aria-label={compare.slider}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(pos)}
+                  aria-valuetext={`${Math.round(pos)}%`}
+                  onPointerDown={onDown}
+                  onPointerMove={onMove}
+                  onPointerUp={onUp}
+                  onPointerCancel={onUp}
+                  onLostPointerCapture={() => {
+                    holding.current = false
+                    setDragging(false)
+                  }}
+                  onKeyDown={onKey}
+                  className="absolute inset-0 cursor-ew-resize touch-pan-y focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-leaf"
+                >
+                  <span
+                    aria-hidden
+                    className={cx(
+                      'pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-card/90 shadow-[0_0_0_1px_rgb(0_0_0/0.10)]',
+                      !dragging && 'transition-[left] duration-300 ease-[var(--ease-out-strong)]',
+                    )}
+                    style={{ left: `${pos}%` }}
+                  />
+                  <span
+                    aria-hidden
+                    className={cx(
+                      'pointer-events-none absolute top-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-card text-ink shadow-raised ring-1 ring-black/10',
+                      !dragging && 'transition-[left] duration-300 ease-[var(--ease-out-strong)]',
+                    )}
+                    style={{ left: `${pos}%` }}
+                  >
+                    <ChevronsLeftRight className="size-5" />
+                  </span>
+                </div>
               </div>
             </div>
             <figcaption className="mt-3 text-center text-[15px] text-faint">{compare.note}</figcaption>
