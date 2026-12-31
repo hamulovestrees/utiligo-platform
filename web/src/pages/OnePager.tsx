@@ -135,19 +135,13 @@ export function OnePager() {
             {onePager.startTitle}
           </h2>
           <p className="mt-1.5 text-[15px] leading-snug text-body">{faqPage.endBody}</p>
-          <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-            <p className="text-[15px] text-ink">
-              <span className="text-muted">{ui.emailLabel} </span>
-              <a href={`mailto:${brand.email}`} className="font-semibold underline decoration-line underline-offset-2">
-                {brand.email}
-              </a>
-            </p>
-            <p className="flex items-baseline gap-2 text-[15px] text-ink">
-              <span className="text-muted">{onePager.phoneLabel}</span>
-              <span aria-hidden className="inline-block h-[15px] w-[44mm] border-b border-line-strong sm:w-[52mm]" />
-            </p>
-          </div>
-          <p className="mt-1 text-[12px] text-faint">{onePager.phoneNote}</p>
+          <p className="mt-2 text-[15px] text-ink">
+            <span className="text-muted">{ui.emailLabel} </span>
+            <a href={`mailto:${brand.email}`} className="font-semibold underline decoration-line underline-offset-2">
+              {brand.email}
+            </a>
+          </p>
+          <p className="mt-1 text-[12px] text-faint">{onePager.emailNote}</p>
         </section>
 
         <footer className="mt-5 flex flex-wrap items-end justify-between gap-4 border-t border-line pt-3">

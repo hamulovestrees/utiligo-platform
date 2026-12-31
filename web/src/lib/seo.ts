@@ -46,7 +46,7 @@ export const pages: Record<string, PageSeo> = {
     path: '/contact',
     lang: 'en',
     title: 'Contact Utiligo, a web designer in Montreal',
-    description: 'Tell me about your business and get a price. Email hello@utiligo.ca or book a free 15-minute call. No form that opens your email app.',
+    description: 'Tell me about your business and get a price. Email hello@utiligo.ca or book a free 15-minute call. The form opens your email app with the details filled in.',
     image: '/share/contact.png',
     imageAlt: 'The Utiligo mark and the words Book a free call on a paper background.',
     alternate: '/fr/contact',
@@ -91,7 +91,7 @@ export const pages: Record<string, PageSeo> = {
     path: '/fr/contact',
     lang: 'fr',
     title: 'Joindre Utiligo, créateur de sites à Montréal',
-    description: 'Parlez-moi de votre commerce et obtenez un prix. Écrivez à hello@utiligo.ca ou réservez un appel gratuit de 15 minutes. Sans formulaire compliqué.',
+    description: 'Parlez-moi de votre commerce et obtenez un prix. Écrivez à hello@utiligo.ca ou réservez un appel gratuit de 15 minutes. Le formulaire ouvre votre application de courriel, détails déjà remplis.',
     image: '/share/fr-contact.png',
     imageAlt: 'Le logo Utiligo et les mots Réservez un appel sur fond de papier.',
     alternate: '/contact',
@@ -1145,8 +1145,7 @@ export function noScriptOnePager(lang: 'en' | 'fr'): string {
       <h2 style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#2a5a12;margin:14px 0 4px">${esc(o.startTitle)}</h2>
       <p style="margin:0">${esc(d.faqPage.endBody)}</p>
       <p style="margin:4px 0 0">${esc(d.ui.emailLabel)} <a href="mailto:${esc(d.brand.email)}" style="color:#2a5a12;font-weight:600">${esc(d.brand.email)}</a></p>
-      <p style="margin:4px 0 0">${esc(o.phoneLabel)} ________________________________________</p>
-      <p style="margin:2px 0 0;font-size:11px;color:#6b7268">${esc(o.phoneNote)}</p>
+      <p style="margin:2px 0 0;font-size:11px;color:#6b7268">${esc(o.emailNote)}</p>
       <div style="margin-top:14px;padding-top:10px;border-top:1px solid #e2ddd0">
         <svg viewBox="0 0 ${box} ${box}" width="104" height="104" shape-rendering="crispEdges" role="img" aria-label="${esc(o.qrLabel)}"><rect width="${box}" height="${box}" fill="#ffffff"/><path d="${path}" fill="#121511"/></svg>
         <p style="margin:4px 0 0">utiligo.ca</p>

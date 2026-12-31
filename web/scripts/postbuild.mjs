@@ -6,6 +6,7 @@
 // with no signal.
 import { readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { prerender } from './prerender.mjs'
 
@@ -20,7 +21,7 @@ function clean(dir) {
   }
 }
 
-const webDir = new URL('..', import.meta.url).pathname
+const webDir = fileURLToPath(new URL('..', import.meta.url))
 const dist = join(webDir, 'dist')
 const client = join(dist, 'client')
 clean(dist)

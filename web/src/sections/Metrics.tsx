@@ -1,6 +1,5 @@
 import { Eyebrow } from '../components/Badge'
 import { Container } from '../components/Container'
-import { CountUp } from '../components/CountUp'
 import { getLang, metrics, process, processPage, steps, ui } from '../content'
 import { Reveal } from '../components/Reveal'
 import { Link } from '../lib/router'
@@ -10,7 +9,7 @@ import { Link } from '../lib/router'
 
   These used to count up from zero when scrolled into view, so a visitor saw
   "$0 for a new site" until the section reached the screen. A price is a fact:
-  it is on the page at once, at the right value.
+  it is written at the right value, with no count-up.
 
   The steps are a rail, not a list: a number on a line, the words, and the
   painted spot for each one. The line draws down and the steps arrive in order
@@ -41,12 +40,7 @@ export function Metrics() {
                   ) : null}
                   <dt className="text-[15px] leading-snug text-white/75">{m.label}</dt>
                   <dd className="font-display text-[38px] font-bold tracking-[-0.045em] text-lime sm:text-[52px]">
-                    <CountUp
-                      value={m.value}
-                      duration={0.9}
-                      prefix={lang === 'fr' ? '' : '$'}
-                      suffix={lang === 'fr' ? ' $' : ''}
-                    />
+                    {lang === 'fr' ? `${m.value.toLocaleString('fr-CA')} $` : `$${m.value.toLocaleString('en-CA')}`}
                   </dd>
                 </Reveal>
               ))}
